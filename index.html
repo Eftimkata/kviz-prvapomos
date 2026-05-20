@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Прва помош — Квиз</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF4D1C;
+    --ember: #FF8C42;
+    --warm: #FFF3E8;
+    --ice: #E8F4FF;
+    --dark: #1A1008;
+    --mid: #6B4423;
+    --card: #FFFAF5;
+    --correct: #2ECC71;
+    --wrong: #E74C3C;
+    --border: rgba(255,77,28,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background flames pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(255,140,66,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(255,77,28,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 30% 50% at 50% 50%, rgba(255,243,232,0) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 660px;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SCREEN ── */
+  .screen {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 48px 44px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.9) inset,
+      0 24px 64px rgba(255,77,28,0.12),
+      0 4px 16px rgba(26,16,8,0.06);
+    border: 1px solid var(--border);
+  }
+
+  /* ── ONBOARDING ── */
+  .flame-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(145deg, var(--ember), var(--fire));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 24px rgba(255,77,28,0.35);
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); box-shadow: 0 8px 24px rgba(255,77,28,0.35); }
+    50%      { transform: scale(1.05); box-shadow: 0 12px 32px rgba(255,77,28,0.5); }
+  }
+
+  .onboard-tag {
+    display: inline-block;
+    background: rgba(255,77,28,0.1);
+    color: var(--fire);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--fire); }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--mid);
+    line-height: 1.65;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255,77,28,0.06);
+    border: 1px solid rgba(255,77,28,0.12);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--fire);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--mid);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── BUTTON ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--fire) 0%, var(--ember) 100%);
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 16px 32px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: 0 6px 20px rgba(255,77,28,0.4);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255,77,28,0.5);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-arrow { font-size: 18px; transition: transform 0.2s; }
+  .btn:hover .btn-arrow { transform: translateX(4px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--fire);
+    border: 2px solid rgba(255,77,28,0.3);
+    box-shadow: none;
+  }
+  .btn-secondary:hover {
+    background: rgba(255,77,28,0.06);
+    box-shadow: none;
+    border-color: var(--fire);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .progress-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+    text-transform: uppercase;
+  }
+  .progress-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fire);
+  }
+  .progress-bar-wrap {
+    height: 5px;
+    background: rgba(255,77,28,0.12);
+    border-radius: 100px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--fire), var(--ember));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── QUESTION ── */
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .question-hint {
+    font-size: 13px;
+    color: var(--mid);
+    margin-bottom: 28px;
+    font-weight: 400;
+  }
+
+  /* ── OPTIONS (radio) ── */
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: white;
+    border: 2px solid rgba(107,68,35,0.1);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .option:hover:not(.disabled) {
+    border-color: rgba(255,77,28,0.35);
+    background: rgba(255,77,28,0.03);
+    transform: translateX(3px);
+  }
+  .option-marker {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(107,68,35,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+  .option-text {
+    font-size: 15px;
+    color: var(--dark);
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  /* ── CHECKBOXES ── */
+  .option .option-marker.checkbox {
+    border-radius: 6px;
+  }
+
+  /* selected state */
+  .option.selected {
+    border-color: var(--fire);
+    background: rgba(255,77,28,0.05);
+  }
+  .option.selected .option-marker {
+    background: var(--fire);
+    border-color: var(--fire);
+    color: white;
+  }
+
+  /* correct / wrong feedback */
+  .option.correct {
+    border-color: var(--correct);
+    background: rgba(46,204,113,0.08);
+  }
+  .option.correct .option-marker {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+  .option.wrong {
+    border-color: var(--wrong);
+    background: rgba(231,76,60,0.07);
+  }
+  .option.wrong .option-marker {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: white;
+  }
+  .option.missed {
+    border-color: var(--correct);
+    background: rgba(46,204,113,0.05);
+    opacity: 0.75;
+  }
+  .option.missed .option-marker {
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .option.disabled { cursor: default; }
+  .option.disabled:hover { transform: none; }
+
+  /* ── FEEDBACK BOX ── */
+  .feedback-box {
+    display: none;
+    padding: 16px 20px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 400;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.good {
+    background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(46,204,113,0.3);
+    color: #1a6e3f;
+  }
+  .feedback-box.bad {
+    background: rgba(231,76,60,0.09);
+    border: 1px solid rgba(231,76,60,0.25);
+    color: #7a1e1e;
+  }
+  .feedback-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* ── RESULT ── */
+  .result-score {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .score-ring {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring-track { fill: none; stroke: rgba(255,77,28,0.12); stroke-width: 8; }
+  .score-ring-fill {
+    fill: none;
+    stroke: url(#grad);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+  }
+  .score-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--fire);
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+  .result-sub {
+    font-size: 15px;
+    color: var(--mid);
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto 32px;
+  }
+
+  .result-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+  .breakdown-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid rgba(107,68,35,0.08);
+  }
+  .breakdown-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .breakdown-icon.ok { background: rgba(46,204,113,0.15); }
+  .breakdown-icon.no { background: rgba(231,76,60,0.12); }
+  .breakdown-q {
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .breakdown-q strong {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .breakdown-q strong.ok { color: var(--correct); }
+  .breakdown-q strong.no { color: var(--wrong); }
+
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 480px) {
+    .card { padding: 32px 24px; }
+    h1 { font-size: 28px; }
+    .stats-row { gap: 10px; }
+    .btn-row { flex-direction: column; }
+    .btn-row .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ══ ONBOARDING ══ -->
+  <div class="screen active" id="screen-onboard">
+    <div class="card">
+      <div class="flame-icon">🔥</div>
+      <span class="onboard-tag">Прва Помош · Квиз</span>
+      <h1>Да видиме<br>што <span>сме научиле!</span></h1>
+      <p class="subtitle">Одговорете го краткиот квиз и да видиме колку знаете за правилна прва помош при изгореници.</p>
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Прашања</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">~2</span>
+          <span class="stat-label">Минути</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">🩹</span>
+          <span class="stat-label">Прва помош</span>
+        </div>
+      </div>
+      <button class="btn" onclick="startQuiz()">
+        Започни <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION 1 ══ -->
+  <div class="screen" id="screen-q1">
+    <div class="card">
+      <div class="progress-header">
+        <span class="progress-label">Прашање</span>
+        <span class="progress-count">1 / 3</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:33%"></div></div>
+
+      <p class="question-text">Дали треба да се става мраз на опекотина за да се излади?</p>
+      <p class="question-hint">Изберете еден одговор</p>
+
+      <div class="options" id="opts-q1">
+        <label class="option" id="q1-yes" onclick="answerRadio('q1','yes')">
+          <div class="option-marker" id="mark-q1-yes"></div>
+          <span class="option-text">Да</span>
+        </label>
+        <label class="option" id="q1-no" onclick="answerRadio('q1','no')">
+          <div class="option-marker" id="mark-q1-no"></div>
+          <span class="option-text">Не</span>
+        </label>
+      </div>
+
+      <div class="feedback-box" id="fb-q1"></div>
+
+      <button class="btn" id="next-q1" style="display:none" onclick="goTo('screen-q2')">
+        Следно прашање <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION 2 ══ -->
+  <div class="screen" id="screen-q2">
+    <div class="card">
+      <div class="progress-header">
+        <span class="progress-label">Прашање</span>
+        <span class="progress-count">2 / 3</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:66%"></div></div>
+
+      <p class="question-text">„Дете се сопнало и ја притиснало раката во жешка печка... Има болка и кожата е темно црвена."</p>
+      <p class="question-hint">Дали е потребен доктор? — Изберете еден одговор</p>
+
+      <div class="options" id="opts-q2">
+        <label class="option" id="q2-yes" onclick="answerRadio('q2','yes')">
+          <div class="option-marker" id="mark-q2-yes"></div>
+          <span class="option-text">Да</span>
+        </label>
+        <label class="option" id="q2-no" onclick="answerRadio('q2','no')">
+          <div class="option-marker" id="mark-q2-no"></div>
+          <span class="option-text">Не</span>
+        </label>
+      </div>
+
+      <div class="feedback-box" id="fb-q2"></div>
+
+      <button class="btn" id="next-q2" style="display:none" onclick="goTo('screen-q3')">
+        Следно прашање <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION 3 ══ -->
+  <div class="screen" id="screen-q3">
+    <div class="card">
+      <div class="progress-header">
+        <span class="progress-label">Прашање</span>
+        <span class="progress-count">3 / 3</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:100%"></div></div>
+
+      <p class="question-text">Што од ова треба да се прави при изгореница?</p>
+      <p class="question-hint">Може да изберете повеќе одговори</p>
+
+      <div class="options" id="opts-q3">
+        <label class="option" id="q3-a" onclick="toggleCheck('q3-a')">
+          <div class="option-marker checkbox" id="mark-q3-a"></div>
+          <span class="option-text">Користење домашни лекови</span>
+        </label>
+        <label class="option" id="q3-b" onclick="toggleCheck('q3-b')">
+          <div class="option-marker checkbox" id="mark-q3-b"></div>
+          <span class="option-text">Тегање стопена облека</span>
+        </label>
+        <label class="option" id="q3-c" onclick="toggleCheck('q3-c')">
+          <div class="option-marker checkbox" id="mark-q3-c"></div>
+          <span class="option-text">Тргање на повредениот од изворот на топлина</span>
+        </label>
+        <label class="option" id="q3-d" onclick="toggleCheck('q3-d')">
+          <div class="option-marker checkbox" id="mark-q3-d"></div>
+          <span class="option-text">Лупење плускавици (меури)</span>
+        </label>
+        <label class="option" id="q3-e" onclick="toggleCheck('q3-e')">
+          <div class="option-marker checkbox" id="mark-q3-e"></div>
+          <span class="option-text">Вадење тесна облека и накит</span>
+        </label>
+        <label class="option" id="q3-f" onclick="toggleCheck('q3-f')">
+          <div class="option-marker checkbox" id="mark-q3-f"></div>
+          <span class="option-text">Користење стерилна газа</span>
+        </label>
+      </div>
+
+      <div class="feedback-box" id="fb-q3"></div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="check-q3" onclick="checkQ3()">
+          Провери одговори
+        </button>
+        <button class="btn" id="next-q3" style="display:none" onclick="showResults()">
+          Види резултати <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS ══ -->
+  <div class="screen" id="screen-result">
+    <div class="card">
+      <div class="result-score">
+        <div class="score-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <defs>
+              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#FF4D1C"/>
+                <stop offset="100%" style="stop-color:#FF8C42"/>
+              </linearGradient>
+            </defs>
+            <circle class="score-ring-track" cx="55" cy="55" r="46"/>
+            <circle class="score-ring-fill" id="score-circle" cx="55" cy="55" r="46"
+              stroke-dasharray="289"
+              stroke-dashoffset="289"/>
+          </svg>
+          <div class="score-num" id="score-display">0/3</div>
+        </div>
+        <h2 class="result-title" id="result-title">—</h2>
+        <p class="result-sub" id="result-sub">—</p>
+      </div>
+
+      <div class="result-breakdown" id="breakdown"></div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="restartQuiz()">
+          Обиди се повторно <span class="btn-arrow">↺</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const state = {
+    q1: null,   // 'correct' | 'wrong'
+    q2: null,
+    q3: null,
+    q3checked: new Set(),
+  };
+
+  // ── NAVIGATION ──
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startQuiz() { goTo('screen-q1'); }
+
+  // ── RADIO ANSWER ──
+  function answerRadio(q, chosen) {
+    const correct = { q1: 'no', q2: 'yes' };
+    const isCorrect = chosen === correct[q];
+
+    // Lock options
+    document.querySelectorAll(`#opts-${q} .option`).forEach(o => o.classList.add('disabled'));
+    document.querySelectorAll(`#opts-${q} .option`).forEach(o => {
+      o.onclick = null;
+    });
+
+    const chosenEl = document.getElementById(`${q}-${chosen}`);
+    const correctEl = document.getElementById(`${q}-${correct[q]}`);
+
+    if (isCorrect) {
+      chosenEl.classList.add('correct');
+      chosenEl.querySelector('.option-marker').textContent = '✓';
+      state[q] = 'correct';
+    } else {
+      chosenEl.classList.add('wrong');
+      chosenEl.querySelector('.option-marker').textContent = '✕';
+      correctEl.classList.add('correct');
+      correctEl.querySelector('.option-marker').textContent = '✓';
+      state[q] = 'wrong';
+    }
+
+    // Feedback
+    const fb = document.getElementById(`fb-${q}`);
+    fb.classList.add('show');
+    if (q === 'q1') {
+      if (isCorrect) {
+        fb.classList.add('good');
+        fb.innerHTML = '<div class="feedback-title">✓ Точно!</div>Мразот може да предизвика дополнително оштетување на кожата. Наместо тоа, опекотината треба да се лади со млака вода (15–20 минути).';
+      } else {
+        fb.classList.add('bad');
+        fb.innerHTML = '<div class="feedback-title">✕ Не е точно</div>Мразот НЕ треба да се користи! Може да предизвика измрзнување и дополнителна штета. Ладете со млака (не студена) вода 15–20 минути.';
+      }
+    } else {
+      if (isCorrect) {
+        fb.classList.add('good');
+        fb.innerHTML = '<div class="feedback-title">✓ Точно!</div>Темно црвена кожа со болка кај дете укажува на изгореница од втор степен. Секогаш потребна е лекарска помош.';
+      } else {
+        fb.classList.add('bad');
+        fb.innerHTML = '<div class="feedback-title">✕ Не е точно</div>Кај деца и изгореници со темно црвена, болна кожа задолжително треба да се побара лекарска помош — не чекајте!';
+      }
+    }
+
+    document.getElementById(`next-${q}`).style.display = 'inline-flex';
+  }
+
+  // ── CHECKBOX TOGGLE ──
+  function toggleCheck(id) {
+    const el = document.getElementById(id);
+    if (el.classList.contains('disabled')) return;
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      el.querySelector('.option-marker').textContent = '';
+      state.q3checked.delete(id);
+    } else {
+      el.classList.add('selected');
+      el.querySelector('.option-marker').textContent = '✓';
+      state.q3checked.add(id);
+    }
+  }
+
+  // ── CHECK Q3 ──
+  function checkQ3() {
+    const correct = new Set(['q3-c', 'q3-e', 'q3-f']);
+    const chosen = state.q3checked;
+
+    // Lock
+    document.querySelectorAll('#opts-q3 .option').forEach(o => {
+      o.classList.add('disabled');
+      o.onclick = null;
+    });
+    document.getElementById('check-q3').style.display = 'none';
+
+    let allRight = true;
+
+    correct.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('selected', 'wrong');
+      el.querySelector('.option-marker').textContent = '✓';
+      if (chosen.has(id)) {
+        el.classList.add('correct');
+      } else {
+        el.classList.add('missed'); // correct but not chosen
+        allRight = false;
+      }
+    });
+
+    chosen.forEach(id => {
+      if (!correct.has(id)) {
+        const el = document.getElementById(id);
+        el.classList.remove('selected');
+        el.classList.add('wrong');
+        el.querySelector('.option-marker').textContent = '✕';
+        allRight = false;
+      }
+    });
+
+    // Mark wrong unchosen wrong options
+    ['q3-a','q3-b','q3-d'].forEach(id => {
+      if (!chosen.has(id)) {
+        const el = document.getElementById(id);
+        el.querySelector('.option-marker').textContent = '✕';
+      }
+    });
+
+    const isFullyCorrect = allRight &&
+      correct.size === chosen.size &&
+      [...correct].every(id => chosen.has(id));
+
+    state.q3 = isFullyCorrect ? 'correct' : 'wrong';
+
+    const fb = document.getElementById('fb-q3');
+    fb.classList.add('show');
+    if (isFullyCorrect) {
+      fb.classList.add('good');
+      fb.innerHTML = '<div class="feedback-title">✓ Одлично!</div>Точно — треба да се тргне повредениот, да се извади тесна облека/накит и да се покрие со стерилна газа.';
+    } else {
+      fb.classList.add('bad');
+      fb.innerHTML = '<div class="feedback-title">✕ Не сосема точно</div>Точните одговори се означени со зелено. Домашните лекови, тегањето на стопена облека и лупењето меури можат да предизвикаат уште поголема штета.';
+    }
+
+    document.getElementById('next-q3').style.display = 'inline-flex';
+  }
+
+  // ── RESULTS ──
+  function showResults() {
+    const score = [state.q1, state.q2, state.q3].filter(v => v === 'correct').length;
+
+    const titles = ['Продолжи да учиш!', 'Добар почеток!', 'Браво!', 'Совршено! 🎉'];
+    const subs = [
+      'Прва помош е важна вештина. Прегледај ги точните одговори и обиди се повторно.',
+      'На вистинен пат си! Уште малку учење и ќе бидеш подготвен.',
+      'Добро познавање! Само уште малку и ќе знаеш сè.',
+      'Совладал/а си ги основите на прва помош при изгореници!'
+    ];
+
+    document.getElementById('result-title').textContent = titles[score];
+    document.getElementById('result-sub').textContent = subs[score];
+    document.getElementById('score-display').textContent = `${score}/3`;
+
+    // Ring animation
+    const circumference = 289;
+    const offset = circumference - (score / 3) * circumference;
+    setTimeout(() => {
+      document.getElementById('score-circle').style.strokeDashoffset = offset;
+    }, 300);
+
+    // Breakdown
+    const questions = [
+      { text: 'Дали треба да се става мраз на опекотина?', result: state.q1 },
+      { text: 'Дали детето со темно црвена кожа треба кај доктор?', result: state.q2 },
+      { text: 'Правилни постапки при изгореница (повеќе одговори)', result: state.q3 },
+    ];
+    const bd = document.getElementById('breakdown');
+    bd.innerHTML = questions.map((q, i) => `
+      <div class="breakdown-item">
+        <div class="breakdown-icon ${q.result === 'correct' ? 'ok' : 'no'}">
+          ${q.result === 'correct' ? '✓' : '✕'}
+        </div>
+        <div class="breakdown-q">
+          <strong class="${q.result === 'correct' ? 'ok' : 'no'}">
+            ${q.result === 'correct' ? 'Точно' : 'Неточно'} — Прашање ${i+1}
+          </strong>
+          ${q.text}
+        </div>
+      </div>
+    `).join('');
+
+    goTo('screen-result');
+  }
+
+  // ── RESTART ──
+  function restartQuiz() {
+    state.q1 = null; state.q2 = null; state.q3 = null;
+    state.q3checked.clear();
+
+    // Reset Q1
+    ['yes','no'].forEach(v => {
+      const el = document.getElementById(`q1-${v}`);
+      el.className = 'option';
+      el.querySelector('.option-marker').textContent = '';
+      el.onclick = () => answerRadio('q1', v);
+    });
+    document.getElementById('fb-q1').className = 'feedback-box';
+    document.getElementById('fb-q1').innerHTML = '';
+    document.getElementById('next-q1').style.display = 'none';
+
+    // Reset Q2
+    ['yes','no'].forEach(v => {
+      const el = document.getElementById(`q2-${v}`);
+      el.className = 'option';
+      el.querySelector('.option-marker').textContent = '';
+      el.onclick = () => answerRadio('q2', v);
+    });
+    document.getElementById('fb-q2').className = 'feedback-box';
+    document.getElementById('fb-q2').innerHTML = '';
+    document.getElementById('next-q2').style.display = 'none';
+
+    // Reset Q3
+    ['a','b','c','d','e','f'].forEach(v => {
+      const id = `q3-${v}`;
+      const el = document.getElementById(id);
+      el.className = 'option';
+      el.querySelector('.option-marker').textContent = '';
+      el.onclick = () => toggleCheck(id);
+    });
+    document.getElementById('fb-q3').className = 'feedback-box';
+    document.getElementById('fb-q3').innerHTML = '';
+    document.getElementById('check-q3').style.display = 'inline-flex';
+    document.getElementById('next-q3').style.display = 'none';
+
+    document.getElementById('score-circle').style.strokeDashoffset = '289';
+
+    goTo('screen-onboard');
+  }
+</script>
+</body>
+</html>
